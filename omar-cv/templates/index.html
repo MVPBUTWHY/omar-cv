@@ -1,0 +1,169 @@
+{% extends "layout.html" %}
+{% block title %}Omar Sayed — Student & Data Enthusiast{% endblock %}
+
+{% block content %}
+<div class="grid-bg" aria-hidden="true"></div>
+
+<nav class="nav">
+    <span class="nav__mark">OS.<span class="nav__blink">_</span></span>
+    <div class="nav__links">
+        <a href="#about">About</a>
+        <a href="#log">Learning Log</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact" class="nav__cta">Contact</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="hero__record">
+        <div class="hero__row hero__row--head">
+            <span>FIELD</span><span>VALUE</span>
+        </div>
+        <div class="hero__row">
+            <span class="hero__label">Name</span>
+            <span class="hero__value hero__value--big">Omar Sayed</span>
+        </div>
+        <div class="hero__row">
+            <span class="hero__label">Status</span>
+            <span class="hero__value">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                15 y/o student, currently learning
+            </span>
+        </div>
+        <div class="hero__row">
+            <span class="hero__label">School</span>
+            <span class="hero__value">Bent El-Sadeek Official Language School</span>
+        </div>
+        <div class="hero__row">
+            <span class="hero__label">Focus</span>
+            <span class="hero__value">Data Analysis &middot; Technology &middot; Business Fundamentals</span>
+        </div>
+    </div>
+
+    <div class="hero__stats">
+        <div class="stat-card">
+            <span class="stat-card__num">{{ certificate_count }}</span>
+            <span class="stat-card__label">Certificates earned</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__num">2</span>
+            <span class="stat-card__label">Learning platforms</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__num">15</span>
+            <span class="stat-card__label">Years old, just getting started</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section id="about" class="section reveal">
+        <h2 class="section__title"><span class="section__index">01</span> About</h2>
+        <div class="about">
+            <p class="about__text">
+                I'm Omar, a 15-year-old student at Bent El-Sadeek Official Language School.
+                I'm genuinely curious about technology and especially about how raw data turns
+                into decisions &mdash; that curiosity is what pulled me toward courses in data
+                management, cloud computing, and business fundamentals. I don't have shipped
+                projects yet, and that's fine: right now I'm building the foundation, one
+                course and one certificate at a time.
+            </p>
+            <p class="about__text">
+                Outside of coursework, I like keeping a wide set of interests &mdash; from
+                following what's playing on Spotify to poking around GitHub to see how things
+                are built. This site itself is my first real project: a Flask-powered CV,
+                built as my CS50 final project.
+            </p>
+        </div>
+    </section>
+
+    <section id="log" class="section reveal">
+        <h2 class="section__title"><span class="section__index">02</span> Learning Log</h2>
+        <p class="section__sub">Every course below ends in a real, verifiable certificate. Sorted by most recent.</p>
+
+        <div class="ledger" role="table" aria-label="Certificates earned">
+            <div class="ledger__row ledger__row--head" role="row">
+                <span role="columnheader">#</span>
+                <span role="columnheader">Course</span>
+                <span role="columnheader">Provider</span>
+                <span role="columnheader">Date</span>
+            </div>
+            {% for c in certificates %}
+            <div class="ledger__row" role="row">
+                <span class="ledger__id" role="cell">{{ "%03d"|format(loop.index) }}</span>
+                <span class="ledger__course" role="cell">
+                    {{ c.title }}
+                    <small>{{ c.program }}</small>
+                </span>
+                <span role="cell">
+                    <span class="tag {{ 'tag--huawei' if 'Huawei' in c.provider else 'tag--hp' }}">{{ c.provider }}</span>
+                </span>
+                <span class="ledger__date" role="cell">{{ c.date }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="skills" class="section reveal">
+        <h2 class="section__title"><span class="section__index">03</span> Skills</h2>
+        <p class="section__sub">Still early days &mdash; every skill here is actively in progress.</p>
+
+        <div class="skills-groups">
+            {% for category in ["Technology", "Business"] %}
+            <div class="skills-group">
+                <h3 class="skills-group__title">{{ category }}</h3>
+                <ul class="skills-list">
+                    {% for s in skills if s.category == category %}
+                    <li class="skill-chip">
+                        {{ s.name }}
+                        <span class="skill-chip__badge">{{ s.level }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="contact" class="section reveal">
+        <h2 class="section__title"><span class="section__index">04</span> Contact</h2>
+        <p class="section__sub">Have something to say? Send it straight to my inbox.</p>
+
+        <div class="contact-grid">
+            <form class="contact-form" action="{{ url_for('contact') }}" method="POST">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="flash flash--{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Your name" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" placeholder="Write your message..." required></textarea>
+
+                <button type="submit">Send message</button>
+            </form>
+
+            <div class="contact-side">
+                <p class="contact-side__title">Or find me here</p>
+                <a class="contact-link" href="mailto:{{ social.email }}">Email &rarr;</a>
+                <a class="contact-link" href="{{ social.github }}" target="_blank" rel="noopener">GitHub &rarr;</a>
+                <a class="contact-link" href="{{ social.instagram }}" target="_blank" rel="noopener">Instagram &rarr;</a>
+                <a class="contact-link" href="{{ social.spotify }}" target="_blank" rel="noopener">Spotify &rarr;</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <span>Built by Omar Sayed &mdash; CS50 Final Project</span>
+    <span class="footer__year">2026</span>
+</footer>
+{% endblock %}

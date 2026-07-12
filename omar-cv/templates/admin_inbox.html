@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}Inbox{% endblock %}
+
+{% block content %}
+<div class="grid-bg" aria-hidden="true"></div>
+<nav class="nav">
+    <span class="nav__mark">OS.<span class="nav__blink">_</span></span>
+    <div class="nav__links">
+        <a href="{{ url_for('index') }}">&larr; Back to site</a>
+        <a href="{{ url_for('admin_logout') }}" class="nav__cta">Log out</a>
+    </div>
+</nav>
+
+<main class="admin-wrap">
+    <h2 class="section__title"><span class="section__index">#</span> Inbox ({{ messages|length }})</h2>
+
+    {% if not messages %}
+        <p class="section__sub">No messages yet. Once someone uses the contact form, it'll show up here.</p>
+    {% endif %}
+
+    <div class="ledger">
+        {% for m in messages %}
+        <div class="ledger__row inbox-row">
+            <span class="ledger__id">{{ "%03d"|format(m.id) }}</span>
+            <span class="ledger__course">
+                {{ m.name }} <small>{{ m.email }}</small>
+                <p class="inbox-row__message">{{ m.content }}</p>
+            </span>
+            <span class="ledger__date">{{ m.created_at }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}
